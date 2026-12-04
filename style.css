@@ -1727,6 +1727,10 @@ h1 em, h2 em, h3 em {
   background: var(--ink-2);
 }
 
+#journey-map .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%) saturate(35%);
+}
+
 .map-note {
   position: absolute;
   z-index: 400;
