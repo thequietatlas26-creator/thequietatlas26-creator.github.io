@@ -412,15 +412,18 @@ h1 em, h2 em, h3 em {
 .primary-nav {
   display: flex;
   align-items: center;
-  gap: 32px;
+  flex: 1;
+  margin-left: 36px;
+  gap: 24px;
 }
 
 .primary-nav > a {
-  font: 500 12.5px var(--sans);
-  letter-spacing: 0.06em;
+  font: 500 13px var(--sans);
+  letter-spacing: 0.04em;
   color: var(--ivory-dim);
   position: relative;
   padding: 6px 0;
+  white-space: nowrap;
 }
 
 .primary-nav > a::after {
@@ -446,6 +449,7 @@ h1 em, h2 em, h3 em {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  margin-left: auto;
   padding: 9px 18px;
   background: rgba(185, 154, 98, 0.1);
   border: 1px solid var(--gold);
@@ -704,8 +708,9 @@ h1 em, h2 em, h3 em {
    -------------------------------------------------------------------------- */
 .channel-strip {
   background: var(--ink-2);
-  border-bottom: 1px solid var(--line);
-  padding: 24px 0;
+  border-top: 1px solid var(--line-gold);
+  border-bottom: 1px solid var(--line-gold);
+  padding: 36px 0;
 }
 
 .channel-strip-grid {
@@ -752,16 +757,16 @@ h1 em, h2 em, h3 em {
 }
 
 .channel-name {
-  font: 700 16px var(--sans);
+  font: 700 19px var(--sans);
   margin: 0;
   letter-spacing: -0.01em;
   color: var(--ivory);
 }
 
 .channel-bilingual {
-  font-size: 12px;
-  color: var(--muted-light);
-  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--ivory-dim);
+  margin: 4px 0 0;
 }
 
 .channel-pillars {
@@ -776,10 +781,10 @@ h1 em, h2 em, h3 em {
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 600 11px var(--sans);
-  letter-spacing: 0.1em;
+  font: 600 12.5px var(--sans);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ivory-dim);
+  color: var(--ivory);
 }
 
 .pillar-dot {
@@ -808,20 +813,19 @@ h1 em, h2 em, h3 em {
 
 .channel-philosophy-bar {
   margin-top: 24px;
-  padding: 16px 24px;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid var(--line);
+  padding: 20px 28px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line-gold);
   border-radius: 6px;
   text-align: center;
 }
 
 .channel-philosophy-text {
   margin: 0;
-  font-family: var(--serif);
-  font-size: 15px;
-  line-height: 1.7;
-  color: var(--ivory-dim);
-  font-style: italic;
+  font-family: var(--sans);
+  font-size: 16.5px;
+  line-height: 1.75;
+  color: var(--ivory);
 }
 
 .proof-row {
@@ -858,10 +862,10 @@ h1 em, h2 em, h3 em {
 
 .proof-label {
   font-family: var(--sans);
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  font-size: 12px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted-light);
+  color: var(--ivory-dim);
 }
 
 .proof-quote {
@@ -894,8 +898,8 @@ h1 em, h2 em, h3 em {
    30-Second Promotional Reel Section
    -------------------------------------------------------------------------- */
 .reel-section {
-  background: linear-gradient(180deg, var(--ink-2) 0%, var(--ink) 100%);
-  border-bottom: 1px solid var(--line);
+  background: var(--ink-2);
+  border-bottom: 1px solid var(--line-gold);
 }
 
 .reel-layout {
@@ -1290,8 +1294,8 @@ h1 em, h2 em, h3 em {
    Journeys & Video Journal
    -------------------------------------------------------------------------- */
 .journeys {
-  background: var(--ink);
-  border-bottom: 1px solid var(--line);
+  background: var(--ink-2);
+  border-bottom: 1px solid var(--line-gold);
 }
 
 .section-heading {
@@ -1701,8 +1705,8 @@ h1 em, h2 em, h3 em {
    Interactive Map Section
    -------------------------------------------------------------------------- */
 .map-section {
-  background: var(--ink-2);
-  border-bottom: 1px solid var(--line);
+  background: var(--ink);
+  border-bottom: 1px solid var(--line-gold);
 }
 
 .map-layout {
@@ -2115,9 +2119,8 @@ h1 em, h2 em, h3 em {
    Suggest a Destination & Local Guide Section
    -------------------------------------------------------------------------- */
 .suggest-section {
-  background: var(--ink-2);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  background: var(--ink);
+  border-bottom: 1px solid var(--line-gold);
 }
 
 .suggest-card {
@@ -2440,7 +2443,7 @@ h1 em, h2 em, h3 em {
    -------------------------------------------------------------------------- */
 .latest-section {
   background: var(--ink);
-  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-gold);
 }
 
 /* Tab bar */
@@ -2837,6 +2840,13 @@ h1 em, h2 em, h3 em {
    Responsive Media Queries
    -------------------------------------------------------------------------- */
 @media (max-width: 1024px) {
+  .primary-nav {
+    margin-left: 20px;
+    gap: 14px;
+  }
+  .primary-nav > a {
+    font-size: 12px;
+  }
   .section-pad {
     padding: 96px 0;
   }
@@ -2909,6 +2919,7 @@ h1 em, h2 em, h3 em {
     top: var(--header-height);
     left: 0;
     right: 0;
+    margin-left: 0;
     padding: 24px 20px 32px;
     background: rgba(13, 19, 24, 0.98);
     backdrop-filter: blur(20px);
@@ -2929,6 +2940,7 @@ h1 em, h2 em, h3 em {
     justify-content: center;
     padding: 12px;
     margin-top: 8px;
+    margin-left: 0;
   }
   .hero {
     min-height: 100svh;
