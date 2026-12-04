@@ -158,7 +158,7 @@ h1 em, h2 em, h3 em {
 }
 
 .section-pad {
-  padding: 130px 0;
+  padding: 88px 0;
   position: relative;
 }
 
@@ -606,8 +606,16 @@ h1 em, h2 em, h3 em {
   color: var(--ivory-dim);
   font-size: 16px;
   line-height: 1.8;
-  margin-bottom: 30px;
+  margin-bottom: 18px;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+
+.hero-meta-line {
+  font: 600 11.5px/1.5 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin: 0 0 30px;
 }
 
 .hero-badges {
@@ -721,7 +729,15 @@ h1 em, h2 em, h3 em {
   border: 2px solid var(--gold);
   display: grid;
   place-items: center;
+  overflow: hidden;
   box-shadow: 0 0 16px var(--gold-glow);
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .avatar-letter {
@@ -1699,7 +1715,7 @@ h1 em, h2 em, h3 em {
 .map-wrap {
   position: relative;
   min-height: 520px;
-  background: #d8d6cc;
+  background: var(--ink-2);
   border-radius: 8px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -1708,11 +1724,7 @@ h1 em, h2 em, h3 em {
 #journey-map {
   width: 100%;
   height: 520px;
-  background: #111820;
-}
-
-#journey-map .leaflet-tile-pane {
-  filter: brightness(0.65) invert(1) contrast(2.6) hue-rotate(200deg) saturate(0.3);
+  background: var(--ink-2);
 }
 
 .map-note {
@@ -2850,7 +2862,8 @@ h1 em, h2 em, h3 em {
     justify-content: center;
   }
   .channel-strip-cta {
-    display: none;
+    display: flex;
+    justify-content: center;
   }
   .intro-grid {
     grid-template-columns: 1fr;
@@ -3007,5 +3020,149 @@ h1 em, h2 em, h3 em {
   .reveal {
     opacity: 1;
     transform: none;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   Theater Subscribe Bar & Video Lightbox Modal
+   -------------------------------------------------------------------------- */
+.theater-subscribe-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 36px;
+  background: rgba(185, 154, 98, 0.08);
+  border-top: 1px solid var(--line-gold);
+  font-size: 14px;
+  color: var(--ivory-dim);
+}
+
+.theater-sub-btn {
+  padding: 12px 20px;
+  flex-shrink: 0;
+}
+
+.video-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.video-modal[hidden] {
+  display: none;
+}
+
+.video-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 12, 16, 0.88);
+  backdrop-filter: blur(10px);
+}
+
+.video-modal-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(960px, 100%);
+  max-height: 92svh;
+  overflow-y: auto;
+  background: var(--ink-2);
+  border: 1px solid var(--line-gold);
+  border-radius: 10px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
+}
+
+.video-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.video-modal-meta .eyebrow {
+  margin-bottom: 6px;
+}
+
+.video-modal-meta h3 {
+  font-size: clamp(20px, 2.4vw, 26px);
+  line-height: 1.25;
+  margin: 0;
+}
+
+.video-modal-close {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  color: var(--ivory-dim);
+  flex-shrink: 0;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.video-modal-close:hover {
+  background: rgba(185, 154, 98, 0.15);
+  border-color: var(--line-gold);
+  color: var(--ivory);
+}
+
+.video-modal-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background: #000;
+}
+
+.video-modal-stage iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-modal-footer {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.video-modal-footer p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ivory-dim);
+  line-height: 1.6;
+}
+
+.video-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 680px) {
+  .theater-subscribe-bar {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    padding: 18px 20px;
+  }
+  .video-modal {
+    padding: 12px;
+  }
+  .video-modal-header,
+  .video-modal-footer {
+    padding: 16px;
+  }
+  .video-modal-actions {
+    flex-direction: column;
   }
 }

@@ -225,8 +225,66 @@ function playTheater(index) {
   els.stage.replaceChildren(iframe);
 }
 
-function selectJourney(index, { play = false, scroll = false } = {}) {
+function openVideoModal(index) {
+  const modal = document.getElementById("video-modal");
+  const stage = document.getElementById("video-modal-stage");
+  const eyebrow = document.getElementById("modal-eyebrow");
+  const title = document.getElementById("modal-title");
+  const desc = document.getElementById("modal-desc");
+  const ytLink = document.getElementById("modal-yt-link");
+  const journey = journeys[index];
+  if (!modal || !stage || !journey) return;
+
+  if (window.location.protocol === "file:") {
+    window.open(videoUrl(journey.id), "_blank", "noopener,noreferrer");
+    return;
+  }
+
+  document.getElementById("promo-video")?.pause();
+
+  if (eyebrow) eyebrow.textContent = `${journey.place} · ${journey.region}`;
+  if (title) title.textContent = journey.title;
+  if (desc) desc.textContent = journey.description;
+  if (ytLink) ytLink.href = videoUrl(journey.id);
+
+  const iframe = document.createElement("iframe");
+  iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(journey.id)}?autoplay=1&rel=0`;
+  iframe.title = `The Quiet Atlas — ${journey.title}`;
+  iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  iframe.allowFullscreen = true;
+  iframe.referrerPolicy = "strict-origin-when-cross-origin";
+  stage.replaceChildren(iframe);
+
+  modal.hidden = false;
+  document.body.classList.add("menu-open");
+}
+
+function closeVideoModal() {
+  const modal = document.getElementById("video-modal");
+  const stage = document.getElementById("video-modal-stage");
+  if (!modal) return;
+  modal.hidden = true;
+  document.body.classList.remove("menu-open");
+  stage?.replaceChildren();
+}
+
+function setupVideoModal() {
+  const closeBtn = document.getElementById("video-modal-close");
+  const backdrop = document.getElementById("video-modal-backdrop");
+  closeBtn?.addEventListener("click", closeVideoModal);
+  backdrop?.addEventListener("click", closeVideoModal);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeVideoModal();
+  });
+}
+
+function selectJourney(index, { play = false, modal = false, scroll = false } = {}) {
   showTheaterPoster(index);
+
+  if (modal) {
+    openVideoModal(index);
+    return;
+  }
 
   if (scroll) {
     const box = document.getElementById("theater-box");
@@ -299,7 +357,7 @@ function setupJourneyGrid() {
     if (!trigger) return;
     const index = journeys.findIndex(j => j.id === trigger.dataset.play);
     if (index === -1) return;
-    selectJourney(index, { play: true, scroll: true });
+    selectJourney(index, { modal: true });
   });
 }
 
@@ -427,9 +485,10 @@ function setupMap() {
     zoomControl: true
   }).setView([52.05, 18.2], 6);
 
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
     maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+    subdomains: "abcd",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
   }).addTo(map);
 
   const markers = new Map();
@@ -474,7 +533,7 @@ function setupMap() {
     const index = journeys.findIndex(j => j.id === trigger.dataset.play);
     if (index === -1) return;
     map.closePopup();
-    selectJourney(index, { play: true, scroll: true });
+    selectJourney(index, { modal: true });
   });
 
   const listItems = list?.querySelectorAll(".destination-item");
@@ -586,40 +645,7 @@ function setupScrollEffects() {
 }
 
 // ---------------------------------------------------------------------------
-// 8. Dispatches Email Notification Form
-// ---------------------------------------------------------------------------
-function setupDispatchesForm() {
-  const form = document.getElementById("dispatches-form");
-  const input = document.getElementById("dispatch-email");
-  const feedback = document.getElementById("dispatches-feedback");
-  if (!form || !input || !feedback) return;
-
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    const email = input.value.trim();
-    if (!email || !email.includes("@")) {
-      feedback.className = "form-feedback error";
-      feedback.textContent = "Please enter a valid email address.";
-      return;
-    }
-
-    try {
-      localStorage.setItem("tqa_subscriber_email", email);
-    } catch (_) {}
-
-    input.value = "";
-    feedback.className = "form-feedback success";
-    feedback.textContent = "✓ Thank you for following along! You will be notified when new walking journeys drop.";
-
-    setTimeout(() => {
-      feedback.textContent = "";
-      feedback.className = "form-feedback";
-    }, 6000);
-  });
-}
-
-// ---------------------------------------------------------------------------
-// 8b. Suggest a Destination & Local Guide Form
+// 8. Suggest a Destination & Local Guide Form
 // ---------------------------------------------------------------------------
 function setupSuggestForm() {
   const form = document.getElementById("suggest-form");
@@ -709,153 +735,7 @@ function setupSuggestForm() {
 }
 
 // ---------------------------------------------------------------------------
-// 9. Latest Uploads (live YouTube RSS → rss2json proxy)
-// ---------------------------------------------------------------------------
-function setupLatestUploads() {
-  const CHANNEL_ID = "UCw_YDvJ1Em89PRyywEhOykQ";
-  const RSS_URL    = `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`;
-  const PROXY_URL  = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(RSS_URL)}&count=15`;
-
-  const videosGrid   = document.getElementById("latest-videos-grid");
-  const shortsGrid   = document.getElementById("latest-shorts-grid");
-  const videosLoad   = document.getElementById("latest-videos-loading");
-  const shortsLoad   = document.getElementById("latest-shorts-loading");
-  const tabButtons   = document.querySelectorAll(".latest-tab");
-  const panels       = document.querySelectorAll(".latest-panel");
-
-  if (!videosGrid || !shortsGrid) return;
-
-  // ── Tab switching ──────────────────────────────────────────────────────────
-  tabButtons.forEach(btn => {
-    btn.addEventListener("click", () => {
-      tabButtons.forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected", "false"); });
-      btn.classList.add("active");
-      btn.setAttribute("aria-selected", "true");
-      const target = btn.dataset.tab; // "videos" or "shorts"
-      panels.forEach(p => {
-        p.hidden = (p.id !== `latest-${target}-panel`);
-      });
-    });
-  });
-
-  // ── Helpers ────────────────────────────────────────────────────────────────
-  function isShort(item) {
-    // Shorts appear with /shorts/ in the link, or the title contains #shorts / #short
-    return /\/shorts\//i.test(item.link) || /#shorts?\b/i.test(item.title);
-  }
-
-  function relativeDate(isoString) {
-    const diff = Date.now() - new Date(isoString).getTime();
-    const m = Math.floor(diff / 60000);
-    if (m < 2)   return "just now";
-    if (m < 60)  return `${m}m ago`;
-    const h = Math.floor(m / 60);
-    if (h < 24)  return `${h}h ago`;
-    const d = Math.floor(h / 24);
-    if (d < 7)   return `${d}d ago`;
-    const w = Math.floor(d / 7);
-    if (w < 5)   return `${w}w ago`;
-    const mo = Math.floor(d / 30);
-    if (mo < 12) return `${mo}mo ago`;
-    return `${Math.floor(mo / 12)}y ago`;
-  }
-
-  function formatViews(n) {
-    n = parseInt(n, 10);
-    if (isNaN(n) || n === 0) return null;
-    if (n >= 1000000) return `${(n / 1000000).toFixed(1)}M views`;
-    if (n >= 1000)    return `${(n / 1000).toFixed(0)}K views`;
-    return `${n} views`;
-  }
-
-  function buildCard(item, isPortrait) {
-    const videoId = (item.link.match(/(?:v=|\/shorts\/|\/embed\/|youtu\.be\/)([A-Za-z0-9_-]{11})/) || [])[1] || "";
-    const thumb   = videoId
-      ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
-      : (item.thumbnail || "");
-    const views   = formatViews(item.statistics?.views);
-    const date    = relativeDate(item.pubDate || item.published);
-    const href    = item.link || `https://www.youtube.com/watch?v=${videoId}`;
-    const title   = item.title || "Untitled";
-
-    const thumbClass = isPortrait ? "latest-thumb latest-thumb--short" : "latest-thumb latest-thumb--video";
-
-    return `
-      <a class="latest-card reveal" href="${href}" target="_blank" rel="noopener noreferrer" aria-label="${title.replace(/"/g, '&quot;')}">
-        <div class="${thumbClass}">
-          <img src="${thumb}" alt="${title.replace(/"/g, '&quot;')}" loading="lazy"
-               onerror="this.onerror=null;this.src='https://img.youtube.com/vi/${videoId}/mqdefault.jpg';">
-          <div class="latest-play" aria-hidden="true">
-            <span class="latest-play-icon">
-              <span class="latest-play-triangle"></span>
-            </span>
-          </div>
-        </div>
-        <div class="latest-info">
-          <p class="latest-info-title">${title}</p>
-          <div class="latest-info-meta">
-            <span>${date}</span>
-            ${views ? `<span class="sep">·</span><span>${views}</span>` : ""}
-          </div>
-        </div>
-      </a>`;
-  }
-
-  function showError(grid, loadEl) {
-    if (loadEl) loadEl.remove();
-    grid.insertAdjacentHTML("beforeend", `
-      <div class="latest-error">
-        <span>Could not load uploads. <a class="underlined-link" href="https://www.youtube.com/@theQuiet_Atlas/videos" target="_blank" rel="noopener noreferrer">View on YouTube <svg class="arrow-icon" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="12" x2="12" y2="4"></line><polyline points="5 4 12 4 12 11"></polyline></svg></a></span>
-      </div>`);
-  }
-
-  // ── Fetch ──────────────────────────────────────────────────────────────────
-  fetch(PROXY_URL)
-    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-    .then(data => {
-      if (data.status !== "ok" || !Array.isArray(data.items) || !data.items.length) {
-        throw new Error("No items");
-      }
-
-      const videos = data.items.filter(i => !isShort(i));
-      const shorts = data.items.filter(i =>  isShort(i));
-
-      // Populate videos
-      if (videosLoad) videosLoad.remove();
-      if (videos.length) {
-        videosGrid.insertAdjacentHTML("beforeend", videos.map(i => buildCard(i, false)).join(""));
-      } else {
-        videosGrid.insertAdjacentHTML("beforeend", `<div class="latest-error"><span>No videos yet — <a class="underlined-link" href="https://www.youtube.com/@theQuiet_Atlas/videos" target="_blank" rel="noopener noreferrer">browse on YouTube <svg class="arrow-icon" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="12" x2="12" y2="4"></line><polyline points="5 4 12 4 12 11"></polyline></svg></a></span></div>`);
-      }
-
-      // Populate shorts
-      if (shortsLoad) shortsLoad.remove();
-      if (shorts.length) {
-        shortsGrid.insertAdjacentHTML("beforeend", shorts.map(i => buildCard(i, true)).join(""));
-      } else {
-        shortsGrid.insertAdjacentHTML("beforeend", `<div class="latest-error"><span>No Shorts found — <a class="underlined-link" href="https://www.youtube.com/@theQuiet_Atlas/shorts" target="_blank" rel="noopener noreferrer">browse on YouTube <svg class="arrow-icon" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="12" x2="12" y2="4"></line><polyline points="5 4 12 4 12 11"></polyline></svg></a></span></div>`);
-      }
-
-      // Wire new cards into the reveal observer (if scroll effects already ran)
-      document.querySelectorAll(".latest-card:not(.is-visible)").forEach(el => {
-        if ("IntersectionObserver" in window) {
-          const obs = new IntersectionObserver(entries => {
-            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("is-visible"); obs.unobserve(e.target); } });
-          }, { threshold: 0.08 });
-          obs.observe(el);
-        } else {
-          el.classList.add("is-visible");
-        }
-      });
-    })
-    .catch(() => {
-      showError(videosGrid, videosLoad);
-      showError(shortsGrid, shortsLoad);
-    });
-}
-
-// ---------------------------------------------------------------------------
-// 10. Initialization
+// 9. Initialization
 // ---------------------------------------------------------------------------
 function initApp() {
   renderProof();
@@ -863,13 +743,12 @@ function initApp() {
   setupFilterButtons();
   setupJourneyGrid();
   setupFeaturedPlayer();
+  setupVideoModal();
   setupPromoReel();
   setupMap();
-  setupDispatchesForm();
   setupSuggestForm();
   setupCopyLink();
   setupNavigation();
-  setupLatestUploads();
   setupScrollEffects();
 
   const year = document.getElementById("year");
