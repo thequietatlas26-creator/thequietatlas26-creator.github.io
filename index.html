@@ -32,8 +32,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="/style.css?v=3.0.0">
-  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+  <link rel="stylesheet" href="/style.css?v=3.1.0">
+  <noscript><style>.reveal{opacity:1;transform:none}.hero-unroll{animation:none!important;clip-path:none!important}.hero-stagger{animation:none!important;opacity:1!important;transform:none!important}</style></noscript>
+  <script>
+    try {
+      if (sessionStorage.getItem("tqa_hero_seen")) {
+        document.documentElement.classList.add("hero-seen");
+      } else {
+        sessionStorage.setItem("tqa_hero_seen", "1");
+      }
+    } catch (_) {}
+  </script>
 
   <script type="application/ld+json">
   {
@@ -110,30 +119,33 @@
   </header>
 
   <main id="main">
-    <!-- 1. EDITORIAL HERO -->
+    <!-- 1. UNIFIED EDITORIAL HERO (PHOTOGRAPHIC BANNER + TEXT BELOW) -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-media" aria-hidden="true">
-        <picture>
-          <source media="(min-width: 900px)" srcset="/assets/channel-banner-wide.jpg">
-          <img src="/assets/channel-banner.jpg" alt="Cinematic European skyline at golden hour — The Quiet Atlas" fetchpriority="high" decoding="async">
-        </picture>
-      </div>
-      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-unroll">
+        <div class="hero-banner">
+          <picture>
+            <source media="(min-width: 900px)" srcset="/assets/channel-banner-wide.jpg">
+            <img src="/assets/channel-banner.jpg" alt="The Quiet Atlas — cinematic walking journeys through Poland and Central Europe" fetchpriority="high" decoding="async">
+          </picture>
+        </div>
 
-      <div class="page-width">
-        <div class="hero-inner">
-          <p class="kicker kicker--light">Editorial Travel Documentaries · Poland &amp; Europe</p>
-          <h1 id="hero-title">
-            Travel not as tourism,<br>
-            but as <em>atmosphere</em>,<br>
-            memory, and emotion.
-          </h1>
-          <p class="hero-lead">
-            Slow 4K walking films and destination essays across overlooked Central European cities, historic avenues, and quiet international borderlands.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-ivory" href="#featured-film">Watch Featured Film</a>
-            <a class="btn btn-outline-light" href="/destinations/">Explore Destinations</a>
+        <div class="hero-editorial">
+          <div class="page-width">
+            <div class="hero-inner">
+              <p class="kicker hero-stagger hero-stagger-1">Editorial Travel Documentaries · Poland &amp; Europe</p>
+              <h1 id="hero-title" class="hero-stagger hero-stagger-2">
+                Travel not as tourism,<br>
+                but as <em>atmosphere</em>,<br>
+                memory, and emotion.
+              </h1>
+              <p class="hero-lead hero-stagger hero-stagger-3">
+                Slow 4K walking films and destination essays across overlooked Central European cities, historic avenues, and quiet international borderlands.
+              </p>
+              <div class="hero-actions hero-stagger hero-stagger-4">
+                <a class="btn btn-primary" href="#featured-film">Watch Featured Film</a>
+                <a class="btn btn-outline" href="/destinations/">Explore Destinations</a>
+              </div>
+            </div>
           </div>
         </div>
       </div>

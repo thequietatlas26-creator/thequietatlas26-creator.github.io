@@ -487,65 +487,69 @@ p:last-child {
 }
 
 /* --------------------------------------------------------------------------
-   Homepage Hero — Full-bleed Cinematic Photography
+   Homepage Hero — Unified Banner & Editorial Text with Center-Outward Unroll
    -------------------------------------------------------------------------- */
 .hero {
-  position: relative;
-  min-height: clamp(560px, 84svh, 820px);
-  display: flex;
-  align-items: flex-end;
-  padding: 80px 0 72px;
-  background: var(--charcoal);
-  color: var(--ivory);
-  overflow: hidden;
+  background: var(--paper-alt);
+  border-bottom: 1px solid var(--rule);
+  overflow-x: clip;
 }
 
-.hero-media {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
+.hero-unroll {
+  clip-path: inset(0 0 0 0);
+  animation: hero-curtain-unroll 1.15s var(--ease) both;
+  will-change: clip-path;
 }
 
-.hero-media img {
+@keyframes hero-curtain-unroll {
+  0% {
+    clip-path: inset(0 50% 0 50%);
+  }
+  100% {
+    clip-path: inset(0 0% 0 0%);
+  }
+}
+
+.hero-banner {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 45%;
+  background: var(--charcoal);
+  border-bottom: 1px solid var(--rule);
 }
 
-.hero-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background:
-    linear-gradient(90deg, rgba(14, 18, 21, 0.88) 0%, rgba(14, 18, 21, 0.62) 48%, rgba(14, 18, 21, 0.18) 100%),
-    linear-gradient(0deg, rgba(14, 18, 21, 0.92) 0%, rgba(14, 18, 21, 0.35) 45%, rgba(14, 18, 21, 0.15) 100%);
+.hero-banner picture,
+.hero-banner img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.hero-editorial {
+  padding: 56px 0 68px;
+  background: var(--paper-alt);
 }
 
 .hero-inner {
-  position: relative;
-  z-index: 2;
-  max-width: 720px;
+  max-width: 780px;
 }
 
 .hero h1 {
-  font-size: clamp(2.45rem, 5vw, 4.35rem);
+  font-size: clamp(2.35rem, 4.8vw, 4.1rem);
   line-height: 1.07;
   letter-spacing: -0.03em;
-  color: var(--ivory);
-  margin-bottom: 22px;
+  color: var(--ink);
+  margin-bottom: 20px;
 }
 
 .hero h1 em {
-  color: var(--ochre-light);
+  color: var(--ochre-dark);
 }
 
 .hero-lead {
-  font-size: clamp(1rem, 1.3vw, 1.18rem);
-  line-height: 1.65;
-  color: var(--ivory-dim);
-  max-width: 540px;
-  margin-bottom: 32px;
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  line-height: 1.68;
+  color: var(--ink-muted);
+  max-width: 580px;
+  margin-bottom: 30px;
 }
 
 .hero-actions {
@@ -553,6 +557,35 @@ p:last-child {
   flex-wrap: wrap;
   align-items: center;
   gap: 14px;
+}
+
+.hero-stagger {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: hero-text-rise 0.7s var(--ease) forwards;
+}
+
+.hero-stagger-1 { animation-delay: 0.72s; }
+.hero-stagger-2 { animation-delay: 0.84s; }
+.hero-stagger-3 { animation-delay: 0.96s; }
+.hero-stagger-4 { animation-delay: 1.08s; }
+
+@keyframes hero-text-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html.hero-seen .hero-unroll {
+  animation: none;
+  clip-path: none;
+}
+
+html.hero-seen .hero-stagger {
+  animation: none;
+  opacity: 1;
+  transform: none;
 }
 
 /* --------------------------------------------------------------------------
@@ -1851,9 +1884,8 @@ p:last-child {
   .section-pad {
     padding: 64px 0;
   }
-  .hero {
-    min-height: 76svh;
-    padding: 56px 0 48px;
+  .hero-editorial {
+    padding: 36px 0 44px;
   }
   .stories-grid,
   .latest-grid,
@@ -1879,8 +1911,14 @@ p:last-child {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .reveal {
+  .reveal,
+  .hero-stagger {
     opacity: 1;
     transform: none;
+    animation: none;
+  }
+  .hero-unroll {
+    clip-path: none;
+    animation: none;
   }
 }
