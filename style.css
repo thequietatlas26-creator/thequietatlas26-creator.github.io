@@ -523,6 +523,17 @@ p:last-child {
   display: block;
 }
 
+.hero-banner img {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+@media (min-width: 900px) {
+  .hero-banner img {
+    aspect-ratio: 1983 / 793;
+  }
+}
+
 .hero-editorial {
   padding: 28px 0 32px;
   background: var(--paper-alt);
